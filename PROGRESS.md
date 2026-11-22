@@ -1,0 +1,20 @@
+# AegisBox (`aegis-box`) — Autonomous Engineering Progression Ledger
+
+## Environment & Execution Harness
+- **Repository Root:** `C:\Users\ardhy\.gemini\antigravity\scratch\aegis-box`
+- **Target Kernel:** Linux (`WSL2 Linux 6.18.33.2-microsoft-standard-WSL2 x86_64` + `Dockerfile.linux-verify`)
+- **Constitutional Guardrails:** Zero shell-outs (`ip`, `mount`, `tar`, `unshare`, `chroot`, etc.), zero container-wrapper crates (`nix`, `libseccomp`, `rtnetlink`, `youki`), mandatory `KernelLeakGuard` (0 leaked FDs, mounts, cgroups, zombies), `#![deny(unsafe_code)]` outside `aegis-sys` / `aegis-uffd` / hostile C-ABI payload binaries.
+
+## Module Status Matrix
+
+| Module | Crate / Target | Status | Tests Passed | Key Verified Kernel Metrics |
+| --- | --- | --- | --- | --- |
+| **M01** | `crates/aegis-sys` | **PASSED** | `7/7` (`0.28s`) | BST Seccomp `< 16` insns/syscall (360 rules), `CapEff == 0`, sealed `memfd` `CVE-2019-5736` immune, 66 sandboxes (`50` seq + `16` par) `~4.2 ms` avg, `0` FD/zombie leaks |
+| **M02** | `crates/aegis-fs` | IN PROGRESS | — | Pending M02 gate |
+| **M03** | `crates/aegis-cgroup` | PENDING | — | Pending M03 gate |
+| **M04** | `crates/aegis-uffd` | PENDING | — | Pending M04 gate |
+| **M05** | `crates/aegis-net` | PENDING | — | Pending M05 gate |
+| **M06** | `crates/aegis-adversary` | PENDING | — | Pending M06 gate |
+| **M07** | `crates/aegis-daemon` | PENDING | — | Pending M07 gate |
+| **M08** | `crates/aegis-bench` & `crates/aegis-tui` | PENDING | — | Pending M08 gate |
+| **M09** | `crates/aegis-wasm` & `studio/` | PENDING | — | Pending M09 gate |

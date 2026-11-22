@@ -1,0 +1,9 @@
+/target/
+**/target/
+studio/node_modules/
+studio/dist/
+studio/src/wasm/
+*.asnap
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,15 @@
+[package]
+name = "aegis-sys"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Raw Linux syscall primitives, sealed memfd PID-1 init, KernelLeakGuard, and balanced binary-search cBPF Seccomp compiler for AegisBox"
+
+[dependencies]
+thiserror = { workspace = true }
+serde = { workspace = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = { workspace = true }
+bitflags = { workspace = true }

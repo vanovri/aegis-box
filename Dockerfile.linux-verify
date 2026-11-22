@@ -1,0 +1,45 @@
+# Dockerfile.linux-verify — Deterministic Full-Kernel Verification Harness for AegisBox
+# Supports both rootless (CLONE_NEWUSER) and privileged (cgroups v2, overlayfs, userfaultfd, veth Netlink)
+# Usage:
+#   docker build -f Dockerfile.linux-verify -t aegis-verify .
+#   docker run --rm --privileged aegis-verify make verify-all
+
+FROM ubuntu:24.04
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8 \
+    CARGO_HOME=/usr/local/cargo \
+    RUSTUP_HOME=/usr/local/rustup \
+    PATH="/usr/local/cargo/bin:/usr/local/bin:${PATH}"
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    ca-certificates \
+    curl \
+    git \
+    pkg-config \
+    libssl-dev \
+    busybox-static \
+    python3 \
+    iproute2 \
+    procps \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Node.js 22 LTS for M09 WASM Studio build & headless Vitest verification
+RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
+    && apt-get install -y --no-install-recommends nodejs \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Rust stable toolchain + rustfmt + clippy + wasm32-unknown-unknown + wasm-bindgen-cli
+RUN curl -sSf https://sh.rustup.rs | sh -s -- -y \
+    --default-toolchain stable \
+    --profile minimal \
+    --component rustfmt,clippy \
+    --target wasm32-unknown-unknown \
+    && cargo install wasm-bindgen-cli --locked
+
+WORKDIR /workspace
+COPY . /workspace
+
+CMD ["make", "verify-all"]
