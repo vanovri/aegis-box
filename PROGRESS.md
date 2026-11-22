@@ -15,6 +15,6 @@
 | **M04** | `crates/aegis-uffd` | **PASSED** | `3/3` (`0.09s` uffd / `0.10s` rootless) | 64 MiB checkpoint + 16 CoW clones (`p50 < 2 ms`, `< 10 ms` gate), 1 MiB diff child `.asnap` `< 2 MiB`, `UFFDIO_COPY`/`ZEROPAGE`/`WRITEPROTECT` + `CRC32C` verified, `0` leaks |
 | **M05** | `crates/aegis-net` | **PASSED** | `2/2` (`0.24s` rootless / `0.34s` netlink veth) | Pure-Rust `NETLINK_ROUTE` (`veth`/`RTM_NEWADDR`/`DELLINK`), `SO_ATTACH_FILTER` cBPF, `0` packets leaked to `169.254.169.254`/RFC1918/DNS-rebinding, `0` leaks |
 | **M06** | `crates/aegis-adversary` | **PASSED** | `2/2` (`1.72s`) | **`44/44` (`100.0%`)** hostile breakout/DoS vectors CONTAINED + **`100,000/100,000`** kernel syscall fuzzer blocked (`269 ms`), `0` escapes, `0` leaks |
-| **M07** | `crates/aegis-daemon` | IN PROGRESS | — | Pending M07 gate |
-| **M08** | `crates/aegis-bench` & `crates/aegis-tui` | PENDING | — | Pending M08 gate |
+| **M07** | `crates/aegis-daemon` | **PASSED** | `2/2` (`1.07s`) | 64-client chaos across 8 tenants (128+ sandboxes), 4-way MCTS `ForkSandbox`, `0`-PID disk hibernation + `< 15 ms` auto-wake, `0` leaks |
+| **M08** | `crates/aegis-bench` & `crates/aegis-tui` | IN PROGRESS | — | Pending M08 gate |
 | **M09** | `crates/aegis-wasm` & `studio/` | PENDING | — | Pending M09 gate |

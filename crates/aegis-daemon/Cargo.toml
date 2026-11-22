@@ -1,0 +1,30 @@
+[package]
+name = "aegis-daemon"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Async multi-tenant control plane (aegisd), pre-warmed snapshot pool, stateful guest agent, MCTS ForkSandbox branching, and idle hibernation"
+
+[dependencies]
+aegis-sys = { path = "../aegis-sys" }
+aegis-fs = { path = "../aegis-fs" }
+aegis-cgroup = { path = "../aegis-cgroup" }
+aegis-uffd = { path = "../aegis-uffd" }
+thiserror = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+clap = { workspace = true }
+parking_lot = { workspace = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+tokio = { workspace = true }
+axum = { workspace = true }
+
+[[bin]]
+name = "aegisd"
+path = "src/bin/aegisd.rs"
+
+[[bin]]
+name = "aegis-guest-agent"
+path = "src/bin/aegis-guest-agent.rs"

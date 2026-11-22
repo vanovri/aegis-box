@@ -7,6 +7,7 @@ members = [
     "crates/aegis-uffd",
     "crates/aegis-net",
     "crates/aegis-adversary",
+    "crates/aegis-daemon",
 ]
 
 [workspace.package]
@@ -25,8 +26,10 @@ sha2 = "0.10"
 crc32c = "0.6"
 lz4_flex = "0.11"
 zstd = "0.13"
-tokio = { version = "1.42", features = ["rt-multi-thread", "macros", "net", "io-util", "sync", "time"] }
+tokio = { version = "1.42", features = ["rt-multi-thread", "rt", "macros", "net", "io-util", "sync", "time"] }
 clap = { version = "4.5", features = ["derive"] }
+parking_lot = "0.12"
+axum = { version = "0.7", features = ["ws"] }
 
 [profile.release]
 opt-level = 3
