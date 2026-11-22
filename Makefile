@@ -5,7 +5,14 @@ CARGO ?= cargo
 NPM ?= npm
 DOCKER_IMAGE ?= aegis-verify
 
-.PHONY: all check test redteam bench wasm-studio verify-all docker-verify clean
+TELEMETRY_SCRIPT := scripts/emit_telemetry_summary.mjs
+TELEMETRY_OUT    := studio/public/telemetry/summary.json
+TELEMETRY_LOGDIR := .telemetry-logs
+PERF_REPORT      := docs/benchmarks/sandbox_perf.md
+REDTEAM_REPORT   := docs/security/redteam_report.md
+AEGIS_WASM_PATH  ?=
+
+.PHONY: all check test redteam bench wasm-studio verify-all telemetry-summary verify-live docker-verify clean
 
 all: verify-all
 
@@ -35,6 +42,42 @@ verify-all: check test redteam bench wasm-studio
 	@echo "================================================================"
 	@echo " AegisBox M01-M09 Full Verification Gate: 100% GREEN            "
 	@echo "================================================================"
+
+telemetry-summary:
+	@echo "==> Emitting AegisBox VERIFIED_LIVE telemetry summary (camelCase, /1024 KB)..."
+	@node $(TELEMETRY_SCRIPT) \
+		--report $(PERF_REPORT) \
+		--redteam $(REDTEAM_REPORT) \
+		--out $(TELEMETRY_OUT) \
+		$(if $(AEGIS_WASM_PATH),--wasm $(AEGIS_WASM_PATH),) \
+		--strict
+
+verify-live: verify-all telemetry-summary
+	@echo "==> Verifying summary.json parity (--verify --strict)..."
+	@node $(TELEMETRY_SCRIPT) \
+		--report $(PERF_REPORT) \
+		--redteam $(REDTEAM_REPORT) \
+		--out $(TELEMETRY_OUT) \
+		$(if $(AEGIS_WASM_PATH),--wasm $(AEGIS_WASM_PATH),) \
+		--verify --strict
+	@echo "==> Running negative strict contract test (--report Cargo.toml --strict)..."
+	@mkdir -p $(TELEMETRY_LOGDIR)
+	@rm -f $(TELEMETRY_LOGDIR)/negative-summary.json
+	@if node $(TELEMETRY_SCRIPT) \
+		--report Cargo.toml \
+		--redteam $(REDTEAM_REPORT) \
+		--out $(TELEMETRY_LOGDIR)/negative-summary.json \
+		$(if $(AEGIS_WASM_PATH),--wasm $(AEGIS_WASM_PATH),) \
+		--strict > $(TELEMETRY_LOGDIR)/negative-test.log 2>&1; then \
+		echo "ERROR: Negative strict test unexpectedly exited 0"; \
+		exit 1; \
+	fi
+	@if [ -e "$(TELEMETRY_LOGDIR)/negative-summary.json" ]; then \
+		echo "ERROR: Negative strict test created output file"; \
+		exit 1; \
+	fi
+	@echo "==> Negative strict test PASSED (EXIT 1, no output file created)."
+	@echo "==> AegisBox VERIFIED_LIVE gate PASSED."
 
 docker-verify:
 	docker build -f Dockerfile.linux-verify -t $(DOCKER_IMAGE) .
