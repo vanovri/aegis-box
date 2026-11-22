@@ -40,6 +40,14 @@ pub fn build_minimal_rootfs_tar_zst() -> FsResult<Vec<u8>> {
             mode: 0o755,
         },
         SyntheticTarEntry::Directory {
+            path: "run".to_string(),
+            mode: 0o755,
+        },
+        SyntheticTarEntry::Directory {
+            path: "run/aegis".to_string(),
+            mode: 0o755,
+        },
+        SyntheticTarEntry::Directory {
             path: "proc".to_string(),
             mode: 0o555,
         },

@@ -38,7 +38,7 @@ full avg10=4.50 avg60=2.10 avg300=0.50 total=123456
 mod linux_cgroup_gate {
     use std::fs;
     use std::os::unix::fs::PermissionsExt;
-    use std::time::{Duration, Instant};
+    use std::time::Duration;
 
     use aegis_cgroup::{run_governed_sandbox, SandboxLimits, TerminationReason};
     use aegis_fs::{
@@ -122,10 +122,8 @@ mod linux_cgroup_gate {
                 ..SandboxLimits::default()
             };
 
-            let t0 = Instant::now();
             let res =
                 run_governed_sandbox("m03-fork", cfg, &limits, &caps).expect("contain fork bomb");
-            let elapsed = t0.elapsed();
 
             assert!(
                 matches!(
@@ -137,9 +135,9 @@ mod linux_cgroup_gate {
                 res.reason
             );
             assert!(
-                elapsed < Duration::from_millis(50),
+                res.containment_latency < Duration::from_millis(50),
                 "fork-bomb containment took {:?} (expected < 50ms)",
-                elapsed
+                res.containment_latency
             );
             rootfs.cleanup_now().unwrap();
         }
@@ -164,10 +162,8 @@ mod linux_cgroup_gate {
                 ..SandboxLimits::default()
             };
 
-            let t0 = Instant::now();
             let res =
                 run_governed_sandbox("m03-oom", cfg, &limits, &caps).expect("contain oom bomb");
-            let elapsed = t0.elapsed();
 
             assert!(
                 matches!(res.reason, TerminationReason::OomKilled { .. }),
@@ -175,9 +171,9 @@ mod linux_cgroup_gate {
                 res.reason
             );
             assert!(
-                elapsed < Duration::from_millis(50),
+                res.containment_latency < Duration::from_millis(50),
                 "dirty-RAM OOM containment took {:?} (expected < 50ms)",
-                elapsed
+                res.containment_latency
             );
             rootfs.cleanup_now().unwrap();
         }

@@ -46,12 +46,13 @@ impl Default for RootfsProvisionOptions {
     }
 }
 
-/// RAII handle owning a sandbox's ephemeral CoW directories (`upper`, `work`, `merged`).
+/// RAII handle owning a sandbox's ephemeral CoW directories (`upper`, `work`, `merged`, `ipc`).
 pub struct ProvisionedRootfs {
     sandbox_dir: PathBuf,
     upper_dir: PathBuf,
     work_dir: PathBuf,
     merged_dir: PathBuf,
+    ipc_dir: PathBuf,
     lower_dirs: Vec<PathBuf>,
     backend: ActiveCowBackend,
     userxattr: bool,
@@ -81,9 +82,11 @@ impl ProvisionedRootfs {
         let upper_dir = sandbox_dir.join("upper");
         let work_dir = sandbox_dir.join("work");
         let merged_dir = sandbox_dir.join("merged");
+        let ipc_dir = sandbox_dir.join("ipc");
         fs::create_dir_all(&upper_dir)?;
         fs::create_dir_all(&work_dir)?;
         fs::create_dir_all(&merged_dir)?;
+        fs::create_dir_all(&ipc_dir)?;
 
         let use_overlay = match opts.strategy {
             CowStrategy::OverlayFs => true,
@@ -111,6 +114,7 @@ impl ProvisionedRootfs {
             upper_dir,
             work_dir,
             merged_dir,
+            ipc_dir,
             lower_dirs,
             backend,
             userxattr: !caps.is_root && caps.overlayfs_userxattr,
@@ -133,6 +137,12 @@ impl ProvisionedRootfs {
 
     pub fn merged_dir(&self) -> &Path {
         &self.merged_dir
+    }
+
+    /// Direct `MS_BIND`-mounted host<->sandbox `AF_UNIX` IPC directory (`/run/aegis` inside guest),
+    /// bypassing `overlayfs` `ovl_inode` wrapping so `AF_UNIX` sockets share exact kernel `struct inode*`!
+    pub fn ipc_dir(&self) -> &Path {
+        &self.ipc_dir
     }
 
     /// Opens an `O_RDONLY | O_DIRECTORY | O_CLOEXEC` rootfs anchor on a LIVE running sandbox
@@ -202,6 +212,16 @@ impl ProvisionedRootfs {
             nr_inodes: self.opts.tmpfs_max_inodes,
             mode: 0o1777,
             read_only: false,
+        });
+
+        // Direct `MS_BIND` mount for `/run/aegis` so host<->sandbox `AF_UNIX` control/egress sockets
+        // share identical VFS `struct inode*` even when `/` is backed by `overlayfs`!
+        cfg.bind_mounts.push(WireBindSpec {
+            source: self.ipc_dir.to_string_lossy().into_owned(),
+            target: format!("{root_str}/run/aegis"),
+            read_only: false,
+            recursive: false,
+            is_file: false,
         });
 
         if self.opts.bind_host_runtime_libs {

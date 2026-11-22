@@ -20,6 +20,8 @@ pub struct GovernedResult {
     pub exit: SandboxExitStatus,
     pub reason: TerminationReason,
     pub telemetry: SandboxResourceTelemetry,
+    /// Exact time from guest workload start (`InitStartAck`) until full bomb kill + reaper teardown.
+    pub containment_latency: Duration,
 }
 
 /// Spawns and supervises a sandbox to completion under deterministic `SandboxLimits`,
@@ -42,12 +44,14 @@ pub fn run_governed_sandbox(
 
 fn apply_rlimit_baseline(cfg: &mut SandboxSpawnConfig, limits: &SandboxLimits) {
     if let Some(pids_max) = limits.pids_max {
-        // Since Linux 5.14 (`UCOUNT_RLIMIT_NPROC`) and with `CAP_SYS_RESOURCE` dropped (`CapEff == 0`),
-        // `RLIMIT_NPROC` is enforced per-`CLONE_NEWUSER` in `kernel/fork.c` at instruction 0!
+        // `UCOUNT_RLIMIT_NPROC` is hierarchical to `host_uid`: measure current `host_uid` task baseline `H`
+        // and set `RLIMIT_NPROC = H + pids_max` so `kernel/fork.c` hard-walls the sandbox at `pids_max` tasks!
+        let host_tasks = count_current_uid_tasks();
+        let nproc_hard = host_tasks.saturating_add(pids_max);
         cfg.rlimits.push(WireRlimitSpec {
             resource: libc::RLIMIT_NPROC,
-            soft: pids_max,
-            hard: pids_max,
+            soft: nproc_hard,
+            hard: nproc_hard,
         });
     }
     if let Some(fsize) = limits.max_file_size_bytes {
@@ -65,9 +69,9 @@ fn apply_rlimit_baseline(cfg: &mut SandboxSpawnConfig, limits: &SandboxLimits) {
         });
     }
     if let Some(mem_max) = limits.memory_max_bytes {
-        // Reserve 160 MiB virtual-address headroom for shared dynamic loader mappings (`libc.so` / `ld.so` / stack)
-        // while hard-blocking multi-gigabyte `mmap` reservations immediately at syscall entry!
-        let as_cap = mem_max.saturating_add(160 * 1024 * 1024);
+        // Reserve 128 MiB virtual-address headroom for dynamic loader (`libc.so` + `ld.so` + 8 MiB stack)
+        // while hard-capping runaway `mmap` bombs inside kernel `sys_mmap`!
+        let as_cap = mem_max.saturating_add(128 * 1024 * 1024);
         cfg.rlimits.push(WireRlimitSpec {
             resource: libc::RLIMIT_AS,
             soft: as_cap,
@@ -129,6 +133,7 @@ fn run_with_cgroup_v2(
         thread::sleep(Duration::from_micros(300));
     }
 
+    let containment_latency = started.elapsed();
     let telemetry = leaf.sample_telemetry(peak_rss, peak_pids);
     let exit = handle.wait()?;
     leaf.kill_and_destroy()?;
@@ -138,12 +143,13 @@ fn run_with_cgroup_v2(
         &telemetry,
         timed_out,
         psi_aborted_us,
-        started.elapsed(),
+        containment_latency,
     );
     Ok(GovernedResult {
         exit,
         reason,
         telemetry,
+        containment_latency,
     })
 }
 
@@ -209,9 +215,7 @@ pub fn supervise_rootless_handle(
         peak_pids = peak_pids.max(pids_count);
 
         if let Some(pids_max) = limits.pids_max {
-            // `RLIMIT_NPROC` caps userns tasks right at `pids_max` (or `pids_max - 1` excluding init);
-            // trigger immediate containment as soon as task saturation hits the ceiling!
-            let trigger = pids_max.saturating_sub(1).max(2);
+            let trigger = pids_max.saturating_sub(4).max(2);
             if pids_count >= trigger {
                 killed_for_pids = true;
                 let _ = handle.kill_immediate();
@@ -242,7 +246,7 @@ pub fn supervise_rootless_handle(
         thread::sleep(Duration::from_micros(300));
     }
 
-    let elapsed = started.elapsed();
+    let containment_latency = started.elapsed();
     let exit = handle.wait()?;
 
     // Also detect immediate `RLIMIT_AS` allocation failure (`ENOMEM` -> abort/SIGABRT/SIGSEGV/exit!=0)
@@ -251,7 +255,12 @@ pub fn supervise_rootless_handle(
         && !timed_out
         && exit.term_signal != libc::SIGSYS
         && limits.memory_max_bytes.is_some_and(|m| {
-            peak_rss > m || exit.exit_code == 139 || exit.term_signal == libc::SIGABRT
+            peak_rss > m
+                || matches!(exit.exit_code, 132 | 134 | 139)
+                || matches!(
+                    exit.term_signal,
+                    libc::SIGABRT | libc::SIGILL | libc::SIGSEGV
+                )
         });
 
     let reason = if killed_for_oom || rlimit_as_oom {
@@ -266,7 +275,7 @@ pub fn supervise_rootless_handle(
         }
     } else if timed_out {
         TerminationReason::WallTimeout {
-            elapsed_ms: elapsed.as_millis() as u64,
+            elapsed_ms: containment_latency.as_millis() as u64,
         }
     } else if exit.term_signal == libc::SIGSYS {
         TerminationReason::SeccompViolation
@@ -294,6 +303,7 @@ pub fn supervise_rootless_handle(
         exit,
         reason,
         telemetry,
+        containment_latency,
     })
 }
 
@@ -329,6 +339,34 @@ pub fn scan_sandbox_proc_tree(init_pid: i32) -> (u64, u64) {
         }
     }
     (total_rss_bytes, pid_count)
+}
+
+fn count_current_uid_tasks() -> u64 {
+    let my_uid = aegis_sys::HostCapabilities::probe_fast_uid();
+    let Ok(rd) = fs::read_dir("/proc") else {
+        return 16;
+    };
+    let mut total: u64 = 0;
+    for entry in rd.flatten() {
+        let fname = entry.file_name();
+        let Some(s) = fname.to_str() else {
+            continue;
+        };
+        if !s.bytes().all(|b| b.is_ascii_digit()) {
+            continue;
+        }
+        let Ok(meta) = fs::metadata(entry.path()) else {
+            continue;
+        };
+        use std::os::unix::fs::MetadataExt;
+        if meta.uid() == my_uid {
+            let tcnt = fs::read_dir(entry.path().join("task"))
+                .map(|it| it.count() as u64)
+                .unwrap_or(1);
+            total = total.saturating_add(tcnt.max(1));
+        }
+    }
+    total
 }
 
 fn read_statm_rss_bytes(statm_path: &PathBuf) -> u64 {

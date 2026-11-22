@@ -1,0 +1,19 @@
+[package]
+name = "aegis-net"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Pure-Rust binary NETLINK_ROUTE engine, rootless spliced egress micro-proxy, cBPF packet filter, and Cloud IMDS/SSRF/DNS-rebinding firewall"
+
+[dependencies]
+aegis-sys = { path = "../aegis-sys" }
+thiserror = { workspace = true }
+serde = { workspace = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = { workspace = true }
+tokio = { workspace = true }
+
+[dev-dependencies]
+aegis-fs = { path = "../aegis-fs" }
