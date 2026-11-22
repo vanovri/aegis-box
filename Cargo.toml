@@ -2,6 +2,7 @@
 resolver = "2"
 members = [
     "crates/aegis-sys",
+    "crates/aegis-fs",
 ]
 
 [workspace.package]
@@ -15,6 +16,9 @@ libc = "0.2"
 bitflags = "2.6"
 thiserror = "2.0"
 serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+zstd = "0.13"
 
 [profile.release]
 opt-level = 3

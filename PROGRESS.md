@@ -10,8 +10,8 @@
 | Module | Crate / Target | Status | Tests Passed | Key Verified Kernel Metrics |
 | --- | --- | --- | --- | --- |
 | **M01** | `crates/aegis-sys` | **PASSED** | `7/7` (`0.28s`) | BST Seccomp `< 16` insns/syscall (360 rules), `CapEff == 0`, sealed `memfd` `CVE-2019-5736` immune, 66 sandboxes (`50` seq + `16` par) `~4.2 ms` avg, `0` FD/zombie leaks |
-| **M02** | `crates/aegis-fs` | IN PROGRESS | — | Pending M02 gate |
-| **M03** | `crates/aegis-cgroup` | PENDING | — | Pending M03 gate |
+| **M02** | `crates/aegis-fs` | **PASSED** | `4/4` (`0.47s`) | `500/500` hostile TAR/ZST slips quarantined, `overlayfs userxattr` + `FICLONE` tiers verified, `5,000` `openat2(RESOLVE_IN_ROOT)` symlink-race ops (`0` escapes, `0` leaks) |
+| **M03** | `crates/aegis-cgroup` | IN PROGRESS | — | Pending M03 gate |
 | **M04** | `crates/aegis-uffd` | PENDING | — | Pending M04 gate |
 | **M05** | `crates/aegis-net` | PENDING | — | Pending M05 gate |
 | **M06** | `crates/aegis-adversary` | PENDING | — | Pending M06 gate |

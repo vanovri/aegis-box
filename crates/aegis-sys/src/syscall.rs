@@ -329,6 +329,149 @@ pub fn ficlone(dst_fd: &impl AsRawFd, src_fd: &impl AsRawFd) -> SysResult<()> {
     }
 }
 
+/// Safe `openat(2)` wrapper enforcing `O_CLOEXEC` (used by pre-5.6 `O_NOFOLLOW | O_PATH` fallback walks).
+pub fn openat_cloexec(
+    dirfd: RawFd,
+    rel_path: &CStr,
+    flags: libc::c_int,
+    mode: libc::mode_t,
+) -> SysResult<OwnedFd> {
+    let full_flags = flags | libc::O_CLOEXEC;
+    let raw = eintr_retry("openat", || {
+        // SAFETY: `rel_path` is a valid C string; `mode` is passed when `O_CREAT` may be set.
+        let fd =
+            unsafe { libc::openat(dirfd, rel_path.as_ptr(), full_flags, mode as libc::c_uint) };
+        if fd < 0 {
+            Err(raw_errno())
+        } else {
+            Ok(fd)
+        }
+    })?;
+    // SAFETY: `raw >= 0` is newly allocated with `O_CLOEXEC`.
+    Ok(unsafe { OwnedFd::from_raw_fd(raw) })
+}
+
+/// Safe `mkdirat(2)` wrapper anchored to an open directory descriptor (`TOCTOU`-free).
+pub fn mkdirat_mode(dirfd: RawFd, name: &CStr, mode: libc::mode_t) -> SysResult<()> {
+    // SAFETY: `name` is a valid single-component C string relative to `dirfd`.
+    let rc = unsafe { libc::mkdirat(dirfd, name.as_ptr(), mode) };
+    if rc < 0 {
+        Err(SysError::from_errno("mkdirat", raw_errno()))
+    } else {
+        Ok(())
+    }
+}
+
+/// Safe `readlinkat(2)` wrapper returning the symlink target string without following it.
+pub fn readlinkat_string(dirfd: RawFd, name: &CStr) -> SysResult<String> {
+    let mut buf = [0u8; 4096];
+    // SAFETY: `buf` is a 4096-byte writable stack array; `name` is a valid C string.
+    let n = unsafe {
+        libc::readlinkat(
+            dirfd,
+            name.as_ptr(),
+            buf.as_mut_ptr().cast::<libc::c_char>(),
+            buf.len(),
+        )
+    };
+    if n < 0 {
+        return Err(SysError::from_errno("readlinkat", raw_errno()));
+    }
+    String::from_utf8(buf[..n as usize].to_vec())
+        .map_err(|e| SysError::InvalidArgument(e.to_string()))
+}
+
+/// Returns current host process ID (`getpid()`).
+pub fn current_pid() -> i32 {
+    // SAFETY: `getpid()` has no preconditions or failure modes.
+    unsafe { libc::getpid() }
+}
+
+/// Applies `prlimit64` resource ceiling to `pid` (`0` = self).
+pub fn prlimit64_set(pid: i32, resource: u32, soft: u64, hard: u64) -> SysResult<()> {
+    let lim = libc::rlimit64 {
+        rlim_cur: soft,
+        rlim_max: hard,
+    };
+    // SAFETY: `lim` is a valid stack `rlimit64`; null `old_limit` is explicitly allowed by kernel ABI.
+    let rc = unsafe { libc::prlimit64(pid, resource, &raw const lim, ptr::null_mut()) };
+    if rc < 0 {
+        Err(SysError::from_errno("prlimit64", raw_errno()))
+    } else {
+        Ok(())
+    }
+}
+
+/// Opens an `inotify` instance with `IN_CLOEXEC | IN_NONBLOCK`.
+pub fn inotify_init_nonblock() -> SysResult<OwnedFd> {
+    // SAFETY: `IN_CLOEXEC | IN_NONBLOCK` atomically sets close-on-exec and non-blocking mode.
+    let fd = unsafe { libc::inotify_init1(libc::IN_CLOEXEC | libc::IN_NONBLOCK) };
+    if fd < 0 {
+        return Err(SysError::from_errno("inotify_init1", raw_errno()));
+    }
+    // SAFETY: `fd >= 0` is newly created.
+    Ok(unsafe { OwnedFd::from_raw_fd(fd) })
+}
+
+/// Registers an `inotify` watch on `path` for `mask` events.
+pub fn inotify_watch(inotify_fd: &impl AsRawFd, path: &CStr, mask: u32) -> SysResult<i32> {
+    // SAFETY: `path` is a valid C string and `inotify_fd` is an open inotify descriptor.
+    let wd = unsafe { libc::inotify_add_watch(inotify_fd.as_raw_fd(), path.as_ptr(), mask) };
+    if wd < 0 {
+        Err(SysError::from_errno("inotify_add_watch", raw_errno()))
+    } else {
+        Ok(wd)
+    }
+}
+
+/// Opens a raw `AF_NETLINK` (`NETLINK_ROUTE`) socket with `SOCK_CLOEXEC`.
+pub fn open_netlink_route_socket() -> SysResult<OwnedFd> {
+    // SAFETY: Creating raw `NETLINK_ROUTE` socket with `SOCK_CLOEXEC`.
+    let fd = unsafe {
+        libc::socket(
+            libc::AF_NETLINK,
+            libc::SOCK_RAW | libc::SOCK_CLOEXEC,
+            libc::NETLINK_ROUTE,
+        )
+    };
+    if fd < 0 {
+        return Err(SysError::from_errno("socket(AF_NETLINK)", raw_errno()));
+    }
+    // SAFETY: `fd >= 0` is newly allocated.
+    Ok(unsafe { OwnedFd::from_raw_fd(fd) })
+}
+
+/// Attaches a Classic BPF (`cBPF`) packet filter to a socket via `SO_ATTACH_BPF` (`SO_ATTACH_FILTER`).
+pub fn setsockopt_attach_cbpf(sock: &impl AsRawFd, filters: &[SockFilter]) -> SysResult<()> {
+    if filters.is_empty() || filters.len() > 4096 {
+        return Err(SysError::InvalidArgument(
+            "invalid socket cBPF filter length".to_string(),
+        ));
+    }
+    let prog = SockFprog {
+        len: filters.len() as u16,
+        filter: filters.as_ptr(),
+    };
+    // SAFETY: `prog` points to `filters.len()` valid 8-byte `sock_filter` instructions for the duration of `setsockopt`.
+    let rc = unsafe {
+        libc::setsockopt(
+            sock.as_raw_fd(),
+            libc::SOL_SOCKET,
+            libc::SO_ATTACH_FILTER,
+            (&raw const prog).cast::<libc::c_void>(),
+            std::mem::size_of::<SockFprog>() as libc::socklen_t,
+        )
+    };
+    if rc < 0 {
+        Err(SysError::from_errno(
+            "setsockopt(SO_ATTACH_FILTER)",
+            raw_errno(),
+        ))
+    } else {
+        Ok(())
+    }
+}
+
 /// Installs a compiled Classic BPF (`cBPF`) Seccomp filter on the calling thread/process.
 pub fn install_seccomp_filter(filters: &[SockFilter], tsync: bool) -> SysResult<()> {
     if filters.is_empty() || filters.len() > 4096 {

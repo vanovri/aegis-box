@@ -1,0 +1,18 @@
+[package]
+name = "aegis-fs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Content-addressable SHA-256 layer store, hostile TAR/Zstd sanitizer, tiered CoW rootfs, pivot_root jail, and openat2 safe file I/O"
+
+[dependencies]
+aegis-sys = { path = "../aegis-sys" }
+thiserror = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+zstd = { workspace = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = { workspace = true }
