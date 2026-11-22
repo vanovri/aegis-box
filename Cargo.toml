@@ -3,6 +3,7 @@ resolver = "2"
 members = [
     "crates/aegis-sys",
     "crates/aegis-fs",
+    "crates/aegis-cgroup",
 ]
 
 [workspace.package]

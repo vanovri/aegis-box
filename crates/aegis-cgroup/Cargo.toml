@@ -1,0 +1,17 @@
+[package]
+name = "aegis-cgroup"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Hierarchical cgroups v2 controller, PSI thrash monitor, inotify event classifier, and rootless watchdog supervisor"
+
+[dependencies]
+serde = { workspace = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+aegis-sys = { path = "../aegis-sys" }
+libc = { workspace = true }
+
+[dev-dependencies]
+aegis-fs = { path = "../aegis-fs" }

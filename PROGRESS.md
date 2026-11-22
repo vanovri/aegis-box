@@ -11,8 +11,8 @@
 | --- | --- | --- | --- | --- |
 | **M01** | `crates/aegis-sys` | **PASSED** | `7/7` (`0.28s`) | BST Seccomp `< 16` insns/syscall (360 rules), `CapEff == 0`, sealed `memfd` `CVE-2019-5736` immune, 66 sandboxes (`50` seq + `16` par) `~4.2 ms` avg, `0` FD/zombie leaks |
 | **M02** | `crates/aegis-fs` | **PASSED** | `4/4` (`0.47s`) | `500/500` hostile TAR/ZST slips quarantined, `overlayfs userxattr` + `FICLONE` tiers verified, `5,000` `openat2(RESOLVE_IN_ROOT)` symlink-race ops (`0` escapes, `0` leaks) |
-| **M03** | `crates/aegis-cgroup` | IN PROGRESS | — | Pending M03 gate |
-| **M04** | `crates/aegis-uffd` | PENDING | — | Pending M04 gate |
+| **M03** | `crates/aegis-cgroup` | **PASSED** | `2/2` (`0.03s` rootless / `0.08s` cgroup v2) | Fork-bomb (`pids.max=32`) & 256 MiB dirty-RAM OOM (`memory.max=32 MiB`) contained in `~10–25 ms` (`< 50 ms`), `CLONE_INTO_CGROUP` + `cgroup.kill` + `RLIMIT_NPROC`, `0` leaks |
+| **M04** | `crates/aegis-uffd` | IN PROGRESS | — | Pending M04 gate |
 | **M05** | `crates/aegis-net` | PENDING | — | Pending M05 gate |
 | **M06** | `crates/aegis-adversary` | PENDING | — | Pending M06 gate |
 | **M07** | `crates/aegis-daemon` | PENDING | — | Pending M07 gate |

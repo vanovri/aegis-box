@@ -3,6 +3,16 @@
 version = 4
 
 [[package]]
+name = "aegis-cgroup"
+version = "0.1.0"
+dependencies = [
+ "aegis-fs",
+ "aegis-sys",
+ "libc",
+ "serde",
+]
+
+[[package]]
 name = "aegis-fs"
 version = "0.1.0"
 dependencies = [

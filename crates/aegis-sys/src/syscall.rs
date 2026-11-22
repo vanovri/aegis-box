@@ -156,10 +156,15 @@ pub fn pidfd_send_signal(pidfd: &impl AsRawFd, sig: i32) -> SysResult<()> {
 }
 
 /// Waits on a specific `pidfd` via `waitid(P_PIDFD, ...)`.
-/// Returns `Ok(Some((exit_code, term_signal)))` if exited/signaled, or `Ok(None)` when `nohang` and still running.
-pub fn waitid_pidfd(pidfd: &impl AsRawFd, nohang: bool) -> SysResult<Option<(i32, i32)>> {
+/// When `peek_only` is `true`, sets `WNOHANG | WNOWAIT` so polling never consumes the zombie prior to `wait()`!
+pub fn waitid_pidfd(pidfd: &impl AsRawFd, peek_only: bool) -> SysResult<Option<(i32, i32)>> {
     const P_PIDFD_IDTYPE: libc::idtype_t = 3;
-    let options = libc::WEXITED | if nohang { libc::WNOHANG } else { 0 };
+    let options = libc::WEXITED
+        | if peek_only {
+            libc::WNOHANG | libc::WNOWAIT
+        } else {
+            0
+        };
 
     eintr_retry("waitid", || {
         // SAFETY: Zero-initialized `siginfo_t` is valid out-parameter storage for `waitid`.
