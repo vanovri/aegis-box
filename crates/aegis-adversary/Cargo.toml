@@ -1,0 +1,25 @@
+[package]
+name = "aegis-adversary"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Automated 44-scenario Red-Team Breakout, DoS & 100k Syscall Fuzz Suite for AegisBox"
+
+[dependencies]
+serde = { workspace = true }
+clap = { workspace = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+aegis-sys = { path = "../aegis-sys" }
+aegis-fs = { path = "../aegis-fs" }
+aegis-cgroup = { path = "../aegis-cgroup" }
+aegis-uffd = { path = "../aegis-uffd" }
+aegis-net = { path = "../aegis-net" }
+serde_json = { workspace = true }
+libc = { workspace = true }
+tokio = { workspace = true }
+
+[[bin]]
+name = "aegis-redteam"
+path = "src/bin/aegis-redteam.rs"

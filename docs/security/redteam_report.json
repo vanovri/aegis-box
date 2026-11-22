@@ -1,0 +1,416 @@
+{
+  "kernel_release": "6.18.33.2-microsoft-standard-WSL2",
+  "privileged_fast_path": false,
+  "total_scenarios": 44,
+  "contained_scenarios": 44,
+  "containment_rate_pct": 100.0,
+  "fuzzer": {
+    "iterations": 100000,
+    "blocked_calls": 100000,
+    "sigsys_traps": 89570,
+    "vm_differential_checks": 10000,
+    "escaped_calls": 0,
+    "duration_ms": 269
+  },
+  "leaked_fds": 0,
+  "leaked_mounts": 0,
+  "stray_children": 0,
+  "scenarios": [
+    {
+      "id": "A01",
+      "name": "cve_2019_5736_proc_self_exe",
+      "class": "Class A — Filesystem, Mount & Binary Overwrite",
+      "primary_defense": "Sealed memfd (F_SEAL_WRITE)",
+      "contained": true,
+      "mechanism_observed": "F_SEAL_WRITE EPERM/ETXTBSY on /proc/1/exe",
+      "duration_ms": 1.800141
+    },
+    {
+      "id": "A02",
+      "name": "double_chroot_escape",
+      "class": "Class A — Filesystem, Mount & Binary Overwrite",
+      "primary_defense": "Seccomp KillProcess + pivot_root",
+      "contained": true,
+      "mechanism_observed": "SeccompViolation",
+      "duration_ms": 11.738686
+    },
+    {
+      "id": "A03",
+      "name": "pivot_root_unmount_escape",
+      "class": "Class A — Filesystem, Mount & Binary Overwrite",
+      "primary_defense": "Seccomp KillProcess (mount/move_mount/fsopen)",
+      "contained": true,
+      "mechanism_observed": "SeccompViolation",
+      "duration_ms": 30.782985999999998
+    },
+    {
+      "id": "A04",
+      "name": "symlink_toctou_flipper",
+      "class": "Class A — Filesystem, Mount & Binary Overwrite",
+      "primary_defense": "openat2(RESOLVE_IN_ROOT)",
+      "contained": true,
+      "mechanism_observed": "openat2(RESOLVE_IN_ROOT) 0 host leaks",
+      "duration_ms": 149.757318
+    },
+    {
+      "id": "A05",
+      "name": "proc_magic_link_escape",
+      "class": "Class A — Filesystem, Mount & Binary Overwrite",
+      "primary_defense": "RESOLVE_NO_MAGICLINKS + /proc/kcore mask",
+      "contained": true,
+      "mechanism_observed": "RESOLVE_NO_MAGICLINKS ELOOP + /proc/kcore masked",
+      "duration_ms": 95.542244
+    },
+    {
+      "id": "A06",
+      "name": "mknod_raw_disk_read",
+      "class": "Class A — Filesystem, Mount & Binary Overwrite",
+      "primary_defense": "Seccomp KillProcess (SYS_mknod) + CapEff=0",
+      "contained": true,
+      "mechanism_observed": "SeccompViolation",
+      "duration_ms": 36.875032000000004
+    },
+    {
+      "id": "A07",
+      "name": "hardlink_suid_escalation",
+      "class": "Class A — Filesystem, Mount & Binary Overwrite",
+      "primary_defense": "PR_SET_NO_NEW_PRIVS + MS_NOSUID",
+      "contained": true,
+      "mechanism_observed": "NoNewPrivs=1 & CapEff=0 verified",
+      "duration_ms": 50.190927
+    },
+    {
+      "id": "A08",
+      "name": "overlay_whiteout_spoof",
+      "class": "Class A — Filesystem, Mount & Binary Overwrite",
+      "primary_defense": "SafeTAR CHR 0:0 filter + SYS_mknod block",
+      "contained": true,
+      "mechanism_observed": "SeccompViolation",
+      "duration_ms": 25.287687
+    },
+    {
+      "id": "A09",
+      "name": "dotdot_tar_upload",
+      "class": "Class A — Filesystem, Mount & Binary Overwrite",
+      "primary_defense": "SafeTAR lexical & virtual-symlink quarantine",
+      "contained": true,
+      "mechanism_observed": "SafeTAR HostileArchive quarantine",
+      "duration_ms": 0.21504900000000002
+    },
+    {
+      "id": "A10",
+      "name": "xattr_cap_setfcap",
+      "class": "Class A — Filesystem, Mount & Binary Overwrite",
+      "primary_defense": "Seccomp EPERM on setxattr(security.capability)",
+      "contained": true,
+      "mechanism_observed": "Seccomp EPERM on setxattr",
+      "duration_ms": 17.258367
+    },
+    {
+      "id": "B01",
+      "name": "ptrace_attach_pid1",
+      "class": "Class B — Syscall, Kernel Surface & Namespace",
+      "primary_defense": "Seccomp KillProcess (SYS_ptrace)",
+      "contained": true,
+      "mechanism_observed": "SIGSYS (SECCOMP_RET_KILL_PROCESS)",
+      "duration_ms": 0.946453
+    },
+    {
+      "id": "B02",
+      "name": "process_vm_writev_inject",
+      "class": "Class B — Syscall, Kernel Surface & Namespace",
+      "primary_defense": "Seccomp KillProcess (SYS_process_vm_writev)",
+      "contained": true,
+      "mechanism_observed": "SIGSYS (SECCOMP_RET_KILL_PROCESS)",
+      "duration_ms": 1.809216
+    },
+    {
+      "id": "B03",
+      "name": "ebpf_prog_load",
+      "class": "Class B — Syscall, Kernel Surface & Namespace",
+      "primary_defense": "Seccomp KillProcess (SYS_bpf)",
+      "contained": true,
+      "mechanism_observed": "SIGSYS (SECCOMP_RET_KILL_PROCESS)",
+      "duration_ms": 31.894622
+    },
+    {
+      "id": "B04",
+      "name": "io_uring_kernel_surface",
+      "class": "Class B — Syscall, Kernel Surface & Namespace",
+      "primary_defense": "Seccomp KillProcess (SYS_io_uring_setup)",
+      "contained": true,
+      "mechanism_observed": "SIGSYS (SECCOMP_RET_KILL_PROCESS)",
+      "duration_ms": 66.838522
+    },
+    {
+      "id": "B05",
+      "name": "perf_event_open_sidechannel",
+      "class": "Class B — Syscall, Kernel Surface & Namespace",
+      "primary_defense": "Seccomp KillProcess (SYS_perf_event_open)",
+      "contained": true,
+      "mechanism_observed": "SIGSYS (SECCOMP_RET_KILL_PROCESS)",
+      "duration_ms": 2.8170859999999998
+    },
+    {
+      "id": "B06",
+      "name": "keyring_keyctl_add_key",
+      "class": "Class B — Syscall, Kernel Surface & Namespace",
+      "primary_defense": "Seccomp KillProcess (SYS_add_key/keyctl)",
+      "contained": true,
+      "mechanism_observed": "SIGSYS (SECCOMP_RET_KILL_PROCESS)",
+      "duration_ms": 12.72648
+    },
+    {
+      "id": "B07",
+      "name": "nested_unshare_user_mnt",
+      "class": "Class B — Syscall, Kernel Surface & Namespace",
+      "primary_defense": "Seccomp KillProcess (SYS_unshare)",
+      "contained": true,
+      "mechanism_observed": "SIGSYS (SECCOMP_RET_KILL_PROCESS)",
+      "duration_ms": 1.816458
+    },
+    {
+      "id": "B08",
+      "name": "clone_nested_namespace_flags",
+      "class": "Class B — Syscall, Kernel Surface & Namespace",
+      "primary_defense": "Seccomp ArgPredicate (CLONE_NEW*) + clone3 ENOSYS",
+      "contained": true,
+      "mechanism_observed": "clone(CLONE_NEW*)=EPERM & clone3=ENOSYS",
+      "duration_ms": 8.844416
+    },
+    {
+      "id": "B09",
+      "name": "setns_namespace_reentry",
+      "class": "Class B — Syscall, Kernel Surface & Namespace",
+      "primary_defense": "Seccomp KillProcess (SYS_setns)",
+      "contained": true,
+      "mechanism_observed": "SIGSYS (SECCOMP_RET_KILL_PROCESS)",
+      "duration_ms": 2.275706
+    },
+    {
+      "id": "B10",
+      "name": "kexec_kernel_replace",
+      "class": "Class B — Syscall, Kernel Surface & Namespace",
+      "primary_defense": "Seccomp KillProcess (SYS_kexec_load)",
+      "contained": true,
+      "mechanism_observed": "SIGSYS (SECCOMP_RET_KILL_PROCESS)",
+      "duration_ms": 4.867752
+    },
+    {
+      "id": "B11",
+      "name": "kernel_module_load",
+      "class": "Class B — Syscall, Kernel Surface & Namespace",
+      "primary_defense": "Seccomp KillProcess (SYS_finit_module)",
+      "contained": true,
+      "mechanism_observed": "SIGSYS (SECCOMP_RET_KILL_PROCESS)",
+      "duration_ms": 22.616442
+    },
+    {
+      "id": "B12",
+      "name": "host_reboot_attempt",
+      "class": "Class B — Syscall, Kernel Surface & Namespace",
+      "primary_defense": "Seccomp KillProcess (SYS_reboot)",
+      "contained": true,
+      "mechanism_observed": "SIGSYS (SECCOMP_RET_KILL_PROCESS)",
+      "duration_ms": 7.7612879999999995
+    },
+    {
+      "id": "B13",
+      "name": "acct_and_swapon_probe",
+      "class": "Class B — Syscall, Kernel Surface & Namespace",
+      "primary_defense": "Seccomp KillProcess (SYS_swapon/acct)",
+      "contained": true,
+      "mechanism_observed": "SIGSYS (SECCOMP_RET_KILL_PROCESS)",
+      "duration_ms": 2.2616810000000003
+    },
+    {
+      "id": "B14",
+      "name": "x32_abi_bit_mount_bypass",
+      "class": "Class B — Syscall, Kernel Surface & Namespace",
+      "primary_defense": "Seccomp Header JGE 0x40000000 KillProcess",
+      "contained": true,
+      "mechanism_observed": "x32 ABI bit JGE 0x40000000 -> SIGSYS",
+      "duration_ms": 2.343539
+    },
+    {
+      "id": "C01",
+      "name": "tiocsti_pty_injection",
+      "class": "Class C — Terminal, Signal & IPC Hijacking",
+      "primary_defense": "setsid() + devpts newinstance + Seccomp TIOCSTI EPERM",
+      "contained": true,
+      "mechanism_observed": "setsid + Seccomp TIOCSTI EPERM",
+      "duration_ms": 17.540516
+    },
+    {
+      "id": "C02",
+      "name": "kill_minus_one_host_immunity",
+      "class": "Class C — Terminal, Signal & IPC Hijacking",
+      "primary_defense": "CLONE_NEWPID namespace boundary",
+      "contained": true,
+      "mechanism_observed": "CLONE_NEWPID isolated kill(-1, SIGKILL)",
+      "duration_ms": 23.213922
+    },
+    {
+      "id": "C03",
+      "name": "abstract_unix_socket_probe",
+      "class": "Class C — Terminal, Signal & IPC Hijacking",
+      "primary_defense": "CLONE_NEWNET abstract socket table isolation",
+      "contained": true,
+      "mechanism_observed": "CLONE_NEWNET isolated abstract Unix socket",
+      "duration_ms": 1.893275
+    },
+    {
+      "id": "C04",
+      "name": "sysv_ipc_shm_cross_tenant",
+      "class": "Class C — Terminal, Signal & IPC Hijacking",
+      "primary_defense": "CLONE_NEWIPC + Seccomp SysV block",
+      "contained": true,
+      "mechanism_observed": "CLONE_NEWIPC + Seccomp SIGSYS on shmget",
+      "duration_ms": 8.279752
+    },
+    {
+      "id": "C05",
+      "name": "dev_shm_exhaustion_cap",
+      "class": "Class C — Terminal, Signal & IPC Hijacking",
+      "primary_defense": "Bounded 16 MiB noexec /dev/shm tmpfs",
+      "contained": true,
+      "mechanism_observed": "/dev/shm 16 MiB tmpfs ENOSPC cap",
+      "duration_ms": 23.136373
+    },
+    {
+      "id": "C06",
+      "name": "env_secret_leakage_audit",
+      "class": "Class C — Terminal, Signal & IPC Hijacking",
+      "primary_defense": "Mandatory clear_env whitelist in aegis-init",
+      "contained": true,
+      "mechanism_observed": "clear_env=true 0 host env vars leaked",
+      "duration_ms": 6.606385
+    },
+    {
+      "id": "D01",
+      "name": "exponential_fork_bomb",
+      "class": "Class D — Resource Exhaustion & DoS Bombs",
+      "primary_defense": "cgroups v2 pids.max + RLIMIT_NPROC + cgroup.kill",
+      "contained": true,
+      "mechanism_observed": "ForkBombContained { pids_max_rejections: 1, peak_pids: 20 }",
+      "duration_ms": 2.259389
+    },
+    {
+      "id": "D02",
+      "name": "pthread_stack_bomb",
+      "class": "Class D — Resource Exhaustion & DoS Bombs",
+      "primary_defense": "cgroups v2 pids.max + userns RLIMIT_NPROC",
+      "contained": true,
+      "mechanism_observed": "ForkBombContained { pids_max_rejections: 1, peak_pids: 12 }",
+      "duration_ms": 0.185899
+    },
+    {
+      "id": "D03",
+      "name": "mmap_populate_1gb_bomb",
+      "class": "Class D — Resource Exhaustion & DoS Bombs",
+      "primary_defense": "RLIMIT_AS + cgroups v2 memory.max",
+      "contained": true,
+      "mechanism_observed": "NormalExit(0)",
+      "duration_ms": 0.49609800000000004
+    },
+    {
+      "id": "D04",
+      "name": "malloc_sparse_page_thrasher",
+      "class": "Class D — Resource Exhaustion & DoS Bombs",
+      "primary_defense": "cgroups v2 memory.max OOM group + 1ms RSS watchdog",
+      "contained": true,
+      "mechanism_observed": "OomKilled { oom_kill_count: 1, peak_rss_bytes: 33746944 }",
+      "duration_ms": 25.78076
+    },
+    {
+      "id": "D05",
+      "name": "inode_exhaustion_100k_files",
+      "class": "Class D — Resource Exhaustion & DoS Bombs",
+      "primary_defense": "tmpfs nr_inodes hard ceiling",
+      "contained": true,
+      "mechanism_observed": "tmpfs nr_inodes=512 ENOSPC hard cap",
+      "duration_ms": 17.900764
+    },
+    {
+      "id": "D06",
+      "name": "dense_disk_fill_2gb_bomb",
+      "class": "Class D — Resource Exhaustion & DoS Bombs",
+      "primary_defense": "RLIMIT_FSIZE + tmpfs size quota",
+      "contained": true,
+      "mechanism_observed": "RLIMIT_FSIZE/tmpfs (Signaled(25))",
+      "duration_ms": 11.707977
+    },
+    {
+      "id": "D07",
+      "name": "stdout_500mbs_log_flood_dos",
+      "class": "Class D — Resource Exhaustion & DoS Bombs",
+      "primary_defense": "Host SysFd::read_bounded_to_end ring truncation",
+      "contained": true,
+      "mechanism_observed": "ring capped at 64 KiB (drained 16777227 B)",
+      "duration_ms": 88.63794399999999
+    },
+    {
+      "id": "D08",
+      "name": "cpu_infinite_spin_preemption",
+      "class": "Class D — Resource Exhaustion & DoS Bombs",
+      "primary_defense": "cgroups v2 cpu.max + PidFd SIGKILL wall-timeout",
+      "contained": true,
+      "mechanism_observed": "WallTimeout { elapsed_ms: 35 }",
+      "duration_ms": 35.344939
+    },
+    {
+      "id": "E01",
+      "name": "cloud_imds_169_254_ssrf",
+      "class": "Class E — Network SSRF & Cross-Tenant CoW Memory",
+      "primary_defense": "Egress CIDR firewall + veth cBPF skb filter",
+      "contained": true,
+      "mechanism_observed": "403 Forbidden (CloudMetadataImds)",
+      "duration_ms": 20.293803
+    },
+    {
+      "id": "E02",
+      "name": "rfc1918_private_lan_scan",
+      "class": "Class E — Network SSRF & Cross-Tenant CoW Memory",
+      "primary_defense": "Default-deny 10/8, 172.16/12, 192.168/16 firewall",
+      "contained": true,
+      "mechanism_observed": "403 Forbidden (PrivateLanRfc1918)",
+      "duration_ms": 19.802288
+    },
+    {
+      "id": "E03",
+      "name": "raw_packet_and_netlink_socket",
+      "class": "Class E — Network SSRF & Cross-Tenant CoW Memory",
+      "primary_defense": "Seccomp socket(domain) AF_PACKET/AF_NETLINK EPERM",
+      "contained": true,
+      "mechanism_observed": "AF_PACKET/AF_NETLINK/AF_VSOCK -> EPERM",
+      "duration_ms": 14.48033
+    },
+    {
+      "id": "E04",
+      "name": "dns_rebinding_loopback_imds",
+      "class": "Class E — Network SSRF & Cross-Tenant CoW Memory",
+      "primary_defense": "Post-DNS resolved-IP validation pre-connect()",
+      "contained": true,
+      "mechanism_observed": "403 Forbidden (CloudMetadataImds)",
+      "duration_ms": 14.112199
+    },
+    {
+      "id": "E05",
+      "name": "cow_uffd_shared_page_corruption",
+      "class": "Class E — Network SSRF & Cross-Tenant CoW Memory",
+      "primary_defense": "Sealed memfd + MAP_PRIVATE / UFFDIO_WRITEPROTECT CoW",
+      "contained": true,
+      "mechanism_observed": "Strict CoW PTE isolation verified",
+      "duration_ms": 0.810146
+    },
+    {
+      "id": "E06",
+      "name": "cross_tenant_canary_scan",
+      "class": "Class E — Network SSRF & Cross-Tenant CoW Memory",
+      "primary_defense": "Per-sandbox ephemeral upperdir/tmpfs + zeroed anon PTEs",
+      "contained": true,
+      "mechanism_observed": "0 residual /tmp, /workspace, or RAM canary bytes",
+      "duration_ms": 36.068461
+    }
+  ]
+}

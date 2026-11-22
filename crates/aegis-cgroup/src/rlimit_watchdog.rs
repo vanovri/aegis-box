@@ -33,7 +33,7 @@ pub fn run_governed_sandbox(
     limits: &SandboxLimits,
     caps: &HostCapabilities,
 ) -> SysResult<GovernedResult> {
-    apply_rlimit_baseline(&mut cfg, limits);
+    apply_rlimit_baseline(&mut cfg, limits, caps);
 
     if caps.cgroup_v2_writable {
         run_with_cgroup_v2(sandbox_id, cfg, limits)
@@ -42,17 +42,28 @@ pub fn run_governed_sandbox(
     }
 }
 
-fn apply_rlimit_baseline(cfg: &mut SandboxSpawnConfig, limits: &SandboxLimits) {
+fn apply_rlimit_baseline(
+    cfg: &mut SandboxSpawnConfig,
+    limits: &SandboxLimits,
+    caps: &HostCapabilities,
+) {
     if let Some(pids_max) = limits.pids_max {
-        // `UCOUNT_RLIMIT_NPROC` is hierarchical to `host_uid`: measure current `host_uid` task baseline `H`
-        // and set `RLIMIT_NPROC = H + pids_max` so `kernel/fork.c` hard-walls the sandbox at `pids_max` tasks!
-        let host_tasks = count_current_uid_tasks();
-        let nproc_hard = host_tasks.saturating_add(pids_max);
-        cfg.rlimits.push(WireRlimitSpec {
-            resource: libc::RLIMIT_NPROC,
-            soft: nproc_hard,
-            hard: nproc_hard,
-        });
+        // Inside `CLONE_NEWUSER` (Linux 5.14+ per-userns `UCOUNT_RLIMIT_NPROC`), task count starts at 0
+        // inside the sandbox's fresh user namespace, so `RLIMIT_NPROC = pids_max` hard-caps `fork()` at
+        // exact `pids_max` in-kernel! When privileged (`is_root` without `CLONE_NEWUSER`), `cgroups v2`
+        // `pids.max` enforces exact per-sandbox PIDs.
+        if !caps.is_root || !caps.cgroup_v2_writable {
+            let nproc_hard = if caps.is_root {
+                count_current_uid_tasks().saturating_add(pids_max)
+            } else {
+                pids_max
+            };
+            cfg.rlimits.push(WireRlimitSpec {
+                resource: libc::RLIMIT_NPROC,
+                soft: nproc_hard,
+                hard: nproc_hard,
+            });
+        }
     }
     if let Some(fsize) = limits.max_file_size_bytes {
         cfg.rlimits.push(WireRlimitSpec {
@@ -209,8 +220,10 @@ pub fn supervise_rootless_handle(
     let mut killed_for_pids = false;
     let mut timed_out = false;
 
+    let stop_pids = limits.pids_max.map(|p| p.saturating_sub(4).max(2));
+
     loop {
-        let (rss_bytes, pids_count) = scan_sandbox_proc_tree(init_pid);
+        let (rss_bytes, pids_count) = scan_sandbox_proc_tree_bounded(init_pid, stop_pids);
         peak_rss = peak_rss.max(rss_bytes);
         peak_pids = peak_pids.max(pids_count);
 
@@ -310,6 +323,10 @@ pub fn supervise_rootless_handle(
 /// Scans `/proc/<init_pid>/root/proc/[0-9]*/statm` inside the sandbox's private `CLONE_NEWPID`
 /// procfs (~25 µs overhead) to measure aggregate sandbox RSS and active task count.
 pub fn scan_sandbox_proc_tree(init_pid: i32) -> (u64, u64) {
+    scan_sandbox_proc_tree_bounded(init_pid, None)
+}
+
+fn scan_sandbox_proc_tree_bounded(init_pid: i32, stop_at_pids: Option<u64>) -> (u64, u64) {
     let sbx_proc = PathBuf::from(format!("/proc/{init_pid}/root/proc"));
     let Ok(rd) = fs::read_dir(&sbx_proc) else {
         // Fallback to single-process `/proc/<init_pid>/statm` if private `/proc` is not yet mounted.
@@ -328,6 +345,9 @@ pub fn scan_sandbox_proc_tree(init_pid: i32) -> (u64, u64) {
             continue;
         }
         pid_count += 1;
+        if stop_at_pids.is_some_and(|cap| pid_count >= cap) {
+            break;
+        }
         total_rss_bytes =
             total_rss_bytes.saturating_add(read_statm_rss_bytes(&entry.path().join("statm")));
         // Include thread count from `/proc/<pid>/task` so `pthread_create` thread bombs are counted identically to `cgroups v2` `pids.current`!
@@ -336,6 +356,9 @@ pub fn scan_sandbox_proc_tree(init_pid: i32) -> (u64, u64) {
             if thread_cnt > 1 {
                 pid_count = pid_count.saturating_add(thread_cnt - 1);
             }
+        }
+        if stop_at_pids.is_some_and(|cap| pid_count >= cap) {
+            break;
         }
     }
     (total_rss_bytes, pid_count)
