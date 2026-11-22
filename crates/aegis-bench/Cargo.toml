@@ -1,0 +1,22 @@
+[package]
+name = "aegis-bench"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Hardware-verified cold-boot vs userfaultfd CoW restore profiler, 50-sandbox smaps_rollup PSS auditor, and noisy-neighbor harness"
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+clap = { workspace = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+aegis-sys = { path = "../aegis-sys" }
+aegis-fs = { path = "../aegis-fs" }
+aegis-cgroup = { path = "../aegis-cgroup" }
+aegis-uffd = { path = "../aegis-uffd" }
+
+[[bin]]
+name = "aegis-bench"
+path = "src/bin/aegis-bench.rs"

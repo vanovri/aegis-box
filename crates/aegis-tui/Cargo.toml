@@ -1,0 +1,25 @@
+[package]
+name = "aegis-tui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Interactive 4-panel Ratatui Kernel Sandbox Cockpit (aegis-top) for AegisBox"
+
+[[bin]]
+name = "aegis-top"
+path = "src/bin/aegis-top.rs"
+
+[dependencies]
+clap = { workspace = true }
+ratatui = { workspace = true }
+crossterm = { workspace = true }
+serde = { workspace = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+aegis-sys = { path = "../aegis-sys" }
+aegis-cgroup = { path = "../aegis-cgroup" }
+aegis-net = { path = "../aegis-net" }
+aegis-adversary = { path = "../aegis-adversary" }
+aegis-daemon = { path = "../aegis-daemon" }
+tokio = { workspace = true }
