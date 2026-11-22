@@ -1,0 +1,19 @@
+[package]
+name = "aegis-uffd"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Sub-10ms Copy-on-Write (.asnap) memory snapshot engine, userfaultfd demand pager, prefetcher, and WASM CoW simulator"
+
+[dependencies]
+aegis-sys = { path = "../aegis-sys" }
+thiserror = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+crc32c = { workspace = true }
+lz4_flex = { workspace = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = { workspace = true }
