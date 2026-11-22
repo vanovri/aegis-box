@@ -10,6 +10,7 @@ members = [
     "crates/aegis-daemon",
     "crates/aegis-bench",
     "crates/aegis-tui",
+    "crates/aegis-wasm",
 ]
 
 [workspace.package]
@@ -34,6 +35,8 @@ parking_lot = "0.12"
 axum = { version = "0.7", features = ["ws"] }
 ratatui = "0.29"
 crossterm = "0.28"
+wasm-bindgen = "0.2"
+serde-wasm-bindgen = "0.6"
 
 [profile.release]
 opt-level = 3

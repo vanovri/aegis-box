@@ -1,0 +1,22 @@
+name: AegisBox Kernel & WASM Verification CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  linux-kernel-and-wasm-verify:
+    name: Full M01-M09 Kernel, Red-Team, Benchmark & WASM Studio Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build privileged Linux verification image & run make verify-all
+        run: |
+          docker build -f Dockerfile.linux-verify -t aegis-verify .
+          docker run --rm --privileged aegis-verify make verify-all

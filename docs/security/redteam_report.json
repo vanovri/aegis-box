@@ -10,7 +10,7 @@
     "sigsys_traps": 89570,
     "vm_differential_checks": 10000,
     "escaped_calls": 0,
-    "duration_ms": 269
+    "duration_ms": 250
   },
   "leaked_fds": 0,
   "leaked_mounts": 0,
@@ -23,7 +23,7 @@
       "primary_defense": "Sealed memfd (F_SEAL_WRITE)",
       "contained": true,
       "mechanism_observed": "F_SEAL_WRITE EPERM/ETXTBSY on /proc/1/exe",
-      "duration_ms": 1.800141
+      "duration_ms": 2.2306
     },
     {
       "id": "A02",
@@ -32,7 +32,7 @@
       "primary_defense": "Seccomp KillProcess + pivot_root",
       "contained": true,
       "mechanism_observed": "SeccompViolation",
-      "duration_ms": 11.738686
+      "duration_ms": 2.5303
     },
     {
       "id": "A03",
@@ -41,7 +41,7 @@
       "primary_defense": "Seccomp KillProcess (mount/move_mount/fsopen)",
       "contained": true,
       "mechanism_observed": "SeccompViolation",
-      "duration_ms": 30.782985999999998
+      "duration_ms": 2.5724
     },
     {
       "id": "A04",
@@ -50,7 +50,7 @@
       "primary_defense": "openat2(RESOLVE_IN_ROOT)",
       "contained": true,
       "mechanism_observed": "openat2(RESOLVE_IN_ROOT) 0 host leaks",
-      "duration_ms": 149.757318
+      "duration_ms": 85.1905
     },
     {
       "id": "A05",
@@ -59,7 +59,7 @@
       "primary_defense": "RESOLVE_NO_MAGICLINKS + /proc/kcore mask",
       "contained": true,
       "mechanism_observed": "RESOLVE_NO_MAGICLINKS ELOOP + /proc/kcore masked",
-      "duration_ms": 95.542244
+      "duration_ms": 14.8993
     },
     {
       "id": "A06",
@@ -68,7 +68,7 @@
       "primary_defense": "Seccomp KillProcess (SYS_mknod) + CapEff=0",
       "contained": true,
       "mechanism_observed": "SeccompViolation",
-      "duration_ms": 36.875032000000004
+      "duration_ms": 2.9103000000000003
     },
     {
       "id": "A07",
@@ -77,7 +77,7 @@
       "primary_defense": "PR_SET_NO_NEW_PRIVS + MS_NOSUID",
       "contained": true,
       "mechanism_observed": "NoNewPrivs=1 & CapEff=0 verified",
-      "duration_ms": 50.190927
+      "duration_ms": 2.7824
     },
     {
       "id": "A08",
@@ -86,7 +86,7 @@
       "primary_defense": "SafeTAR CHR 0:0 filter + SYS_mknod block",
       "contained": true,
       "mechanism_observed": "SeccompViolation",
-      "duration_ms": 25.287687
+      "duration_ms": 3.1119
     },
     {
       "id": "A09",
@@ -95,7 +95,7 @@
       "primary_defense": "SafeTAR lexical & virtual-symlink quarantine",
       "contained": true,
       "mechanism_observed": "SafeTAR HostileArchive quarantine",
-      "duration_ms": 0.21504900000000002
+      "duration_ms": 1.8724
     },
     {
       "id": "A10",
@@ -104,7 +104,7 @@
       "primary_defense": "Seccomp EPERM on setxattr(security.capability)",
       "contained": true,
       "mechanism_observed": "Seccomp EPERM on setxattr",
-      "duration_ms": 17.258367
+      "duration_ms": 2.7811
     },
     {
       "id": "B01",
@@ -113,7 +113,7 @@
       "primary_defense": "Seccomp KillProcess (SYS_ptrace)",
       "contained": true,
       "mechanism_observed": "SIGSYS (SECCOMP_RET_KILL_PROCESS)",
-      "duration_ms": 0.946453
+      "duration_ms": 2.1519
     },
     {
       "id": "B02",
@@ -122,7 +122,7 @@
       "primary_defense": "Seccomp KillProcess (SYS_process_vm_writev)",
       "contained": true,
       "mechanism_observed": "SIGSYS (SECCOMP_RET_KILL_PROCESS)",
-      "duration_ms": 1.809216
+      "duration_ms": 2.085
     },
     {
       "id": "B03",
@@ -131,7 +131,7 @@
       "primary_defense": "Seccomp KillProcess (SYS_bpf)",
       "contained": true,
       "mechanism_observed": "SIGSYS (SECCOMP_RET_KILL_PROCESS)",
-      "duration_ms": 31.894622
+      "duration_ms": 4.8459
     },
     {
       "id": "B04",
@@ -140,7 +140,7 @@
       "primary_defense": "Seccomp KillProcess (SYS_io_uring_setup)",
       "contained": true,
       "mechanism_observed": "SIGSYS (SECCOMP_RET_KILL_PROCESS)",
-      "duration_ms": 66.838522
+      "duration_ms": 4.0334
     },
     {
       "id": "B05",
@@ -149,7 +149,7 @@
       "primary_defense": "Seccomp KillProcess (SYS_perf_event_open)",
       "contained": true,
       "mechanism_observed": "SIGSYS (SECCOMP_RET_KILL_PROCESS)",
-      "duration_ms": 2.8170859999999998
+      "duration_ms": 2.7009
     },
     {
       "id": "B06",
@@ -158,7 +158,7 @@
       "primary_defense": "Seccomp KillProcess (SYS_add_key/keyctl)",
       "contained": true,
       "mechanism_observed": "SIGSYS (SECCOMP_RET_KILL_PROCESS)",
-      "duration_ms": 12.72648
+      "duration_ms": 2.1582
     },
     {
       "id": "B07",
@@ -167,7 +167,7 @@
       "primary_defense": "Seccomp KillProcess (SYS_unshare)",
       "contained": true,
       "mechanism_observed": "SIGSYS (SECCOMP_RET_KILL_PROCESS)",
-      "duration_ms": 1.816458
+      "duration_ms": 1.9944
     },
     {
       "id": "B08",
@@ -176,7 +176,7 @@
       "primary_defense": "Seccomp ArgPredicate (CLONE_NEW*) + clone3 ENOSYS",
       "contained": true,
       "mechanism_observed": "clone(CLONE_NEW*)=EPERM & clone3=ENOSYS",
-      "duration_ms": 8.844416
+      "duration_ms": 4.2357000000000005
     },
     {
       "id": "B09",
@@ -185,7 +185,7 @@
       "primary_defense": "Seccomp KillProcess (SYS_setns)",
       "contained": true,
       "mechanism_observed": "SIGSYS (SECCOMP_RET_KILL_PROCESS)",
-      "duration_ms": 2.275706
+      "duration_ms": 3.0071
     },
     {
       "id": "B10",
@@ -194,7 +194,7 @@
       "primary_defense": "Seccomp KillProcess (SYS_kexec_load)",
       "contained": true,
       "mechanism_observed": "SIGSYS (SECCOMP_RET_KILL_PROCESS)",
-      "duration_ms": 4.867752
+      "duration_ms": 2.1471
     },
     {
       "id": "B11",
@@ -203,7 +203,7 @@
       "primary_defense": "Seccomp KillProcess (SYS_finit_module)",
       "contained": true,
       "mechanism_observed": "SIGSYS (SECCOMP_RET_KILL_PROCESS)",
-      "duration_ms": 22.616442
+      "duration_ms": 2.4561
     },
     {
       "id": "B12",
@@ -212,7 +212,7 @@
       "primary_defense": "Seccomp KillProcess (SYS_reboot)",
       "contained": true,
       "mechanism_observed": "SIGSYS (SECCOMP_RET_KILL_PROCESS)",
-      "duration_ms": 7.7612879999999995
+      "duration_ms": 2.5565
     },
     {
       "id": "B13",
@@ -221,7 +221,7 @@
       "primary_defense": "Seccomp KillProcess (SYS_swapon/acct)",
       "contained": true,
       "mechanism_observed": "SIGSYS (SECCOMP_RET_KILL_PROCESS)",
-      "duration_ms": 2.2616810000000003
+      "duration_ms": 5.837400000000001
     },
     {
       "id": "B14",
@@ -230,7 +230,7 @@
       "primary_defense": "Seccomp Header JGE 0x40000000 KillProcess",
       "contained": true,
       "mechanism_observed": "x32 ABI bit JGE 0x40000000 -> SIGSYS",
-      "duration_ms": 2.343539
+      "duration_ms": 2.2390000000000003
     },
     {
       "id": "C01",
@@ -239,7 +239,7 @@
       "primary_defense": "setsid() + devpts newinstance + Seccomp TIOCSTI EPERM",
       "contained": true,
       "mechanism_observed": "setsid + Seccomp TIOCSTI EPERM",
-      "duration_ms": 17.540516
+      "duration_ms": 5.5137
     },
     {
       "id": "C02",
@@ -248,7 +248,7 @@
       "primary_defense": "CLONE_NEWPID namespace boundary",
       "contained": true,
       "mechanism_observed": "CLONE_NEWPID isolated kill(-1, SIGKILL)",
-      "duration_ms": 23.213922
+      "duration_ms": 5.3943
     },
     {
       "id": "C03",
@@ -257,7 +257,7 @@
       "primary_defense": "CLONE_NEWNET abstract socket table isolation",
       "contained": true,
       "mechanism_observed": "CLONE_NEWNET isolated abstract Unix socket",
-      "duration_ms": 1.893275
+      "duration_ms": 5.3788
     },
     {
       "id": "C04",
@@ -266,7 +266,7 @@
       "primary_defense": "CLONE_NEWIPC + Seccomp SysV block",
       "contained": true,
       "mechanism_observed": "CLONE_NEWIPC + Seccomp SIGSYS on shmget",
-      "duration_ms": 8.279752
+      "duration_ms": 1.9542000000000002
     },
     {
       "id": "C05",
@@ -275,7 +275,7 @@
       "primary_defense": "Bounded 16 MiB noexec /dev/shm tmpfs",
       "contained": true,
       "mechanism_observed": "/dev/shm 16 MiB tmpfs ENOSPC cap",
-      "duration_ms": 23.136373
+      "duration_ms": 28.816100000000002
     },
     {
       "id": "C06",
@@ -284,7 +284,7 @@
       "primary_defense": "Mandatory clear_env whitelist in aegis-init",
       "contained": true,
       "mechanism_observed": "clear_env=true 0 host env vars leaked",
-      "duration_ms": 6.606385
+      "duration_ms": 2.011
     },
     {
       "id": "D01",
@@ -293,7 +293,7 @@
       "primary_defense": "cgroups v2 pids.max + RLIMIT_NPROC + cgroup.kill",
       "contained": true,
       "mechanism_observed": "ForkBombContained { pids_max_rejections: 1, peak_pids: 20 }",
-      "duration_ms": 2.259389
+      "duration_ms": 32.878
     },
     {
       "id": "D02",
@@ -302,7 +302,7 @@
       "primary_defense": "cgroups v2 pids.max + userns RLIMIT_NPROC",
       "contained": true,
       "mechanism_observed": "ForkBombContained { pids_max_rejections: 1, peak_pids: 12 }",
-      "duration_ms": 0.185899
+      "duration_ms": 3.0635
     },
     {
       "id": "D03",
@@ -311,7 +311,7 @@
       "primary_defense": "RLIMIT_AS + cgroups v2 memory.max",
       "contained": true,
       "mechanism_observed": "NormalExit(0)",
-      "duration_ms": 0.49609800000000004
+      "duration_ms": 2.6622
     },
     {
       "id": "D04",
@@ -319,8 +319,8 @@
       "class": "Class D — Resource Exhaustion & DoS Bombs",
       "primary_defense": "cgroups v2 memory.max OOM group + 1ms RSS watchdog",
       "contained": true,
-      "mechanism_observed": "OomKilled { oom_kill_count: 1, peak_rss_bytes: 33746944 }",
-      "duration_ms": 25.78076
+      "mechanism_observed": "OomKilled { oom_kill_count: 1, peak_rss_bytes: 34177024 }",
+      "duration_ms": 23.5607
     },
     {
       "id": "D05",
@@ -329,7 +329,7 @@
       "primary_defense": "tmpfs nr_inodes hard ceiling",
       "contained": true,
       "mechanism_observed": "tmpfs nr_inodes=512 ENOSPC hard cap",
-      "duration_ms": 17.900764
+      "duration_ms": 7.9860999999999995
     },
     {
       "id": "D06",
@@ -338,7 +338,7 @@
       "primary_defense": "RLIMIT_FSIZE + tmpfs size quota",
       "contained": true,
       "mechanism_observed": "RLIMIT_FSIZE/tmpfs (Signaled(25))",
-      "duration_ms": 11.707977
+      "duration_ms": 6.5552
     },
     {
       "id": "D07",
@@ -347,7 +347,7 @@
       "primary_defense": "Host SysFd::read_bounded_to_end ring truncation",
       "contained": true,
       "mechanism_observed": "ring capped at 64 KiB (drained 16777227 B)",
-      "duration_ms": 88.63794399999999
+      "duration_ms": 37.3835
     },
     {
       "id": "D08",
@@ -356,7 +356,7 @@
       "primary_defense": "cgroups v2 cpu.max + PidFd SIGKILL wall-timeout",
       "contained": true,
       "mechanism_observed": "WallTimeout { elapsed_ms: 35 }",
-      "duration_ms": 35.344939
+      "duration_ms": 35.6453
     },
     {
       "id": "E01",
@@ -365,7 +365,7 @@
       "primary_defense": "Egress CIDR firewall + veth cBPF skb filter",
       "contained": true,
       "mechanism_observed": "403 Forbidden (CloudMetadataImds)",
-      "duration_ms": 20.293803
+      "duration_ms": 29.0622
     },
     {
       "id": "E02",
@@ -374,7 +374,7 @@
       "primary_defense": "Default-deny 10/8, 172.16/12, 192.168/16 firewall",
       "contained": true,
       "mechanism_observed": "403 Forbidden (PrivateLanRfc1918)",
-      "duration_ms": 19.802288
+      "duration_ms": 11.2545
     },
     {
       "id": "E03",
@@ -383,7 +383,7 @@
       "primary_defense": "Seccomp socket(domain) AF_PACKET/AF_NETLINK EPERM",
       "contained": true,
       "mechanism_observed": "AF_PACKET/AF_NETLINK/AF_VSOCK -> EPERM",
-      "duration_ms": 14.48033
+      "duration_ms": 2.1728
     },
     {
       "id": "E04",
@@ -392,7 +392,7 @@
       "primary_defense": "Post-DNS resolved-IP validation pre-connect()",
       "contained": true,
       "mechanism_observed": "403 Forbidden (CloudMetadataImds)",
-      "duration_ms": 14.112199
+      "duration_ms": 16.4345
     },
     {
       "id": "E05",
@@ -401,7 +401,7 @@
       "primary_defense": "Sealed memfd + MAP_PRIVATE / UFFDIO_WRITEPROTECT CoW",
       "contained": true,
       "mechanism_observed": "Strict CoW PTE isolation verified",
-      "duration_ms": 0.810146
+      "duration_ms": 3.702
     },
     {
       "id": "E06",
@@ -410,7 +410,7 @@
       "primary_defense": "Per-sandbox ephemeral upperdir/tmpfs + zeroed anon PTEs",
       "contained": true,
       "mechanism_observed": "0 residual /tmp, /workspace, or RAM canary bytes",
-      "duration_ms": 36.068461
+      "duration_ms": 32.894399
     }
   ]
 }

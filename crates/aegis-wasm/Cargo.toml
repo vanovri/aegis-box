@@ -1,0 +1,20 @@
+[package]
+name = "aegis-wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "WebAssembly Kernel Engine (cBPF Seccomp Disassembler/VM, 4096-Page CoW MCTS Simulator, and SSRF Firewall)"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+aegis-sys = { path = "../aegis-sys" }
+aegis-uffd = { path = "../aegis-uffd" }
+aegis-net = { path = "../aegis-net" }
+aegis-adversary = { path = "../aegis-adversary" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+wasm-bindgen = { workspace = true }
+serde-wasm-bindgen = { workspace = true }

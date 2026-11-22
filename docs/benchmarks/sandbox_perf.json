@@ -4,80 +4,80 @@
   "cold_boot": {
     "iterations": 100,
     "clone3_and_idmap": {
-      "p50_ms": 0.855401,
-      "p95_ms": 1.261501,
-      "p99_ms": 1.364301,
-      "min_ms": 0.6898,
-      "max_ms": 1.364301
+      "p50_ms": 1.6504,
+      "p95_ms": 4.0,
+      "p99_ms": 16.2915,
+      "min_ms": 1.2791,
+      "max_ms": 16.2915
     },
     "cow_rootfs_and_pivot": {
-      "p50_ms": 1.148901,
-      "p95_ms": 2.055801,
-      "p99_ms": 4.351003,
-      "min_ms": 0.8059,
-      "max_ms": 4.351003
+      "p50_ms": 2.377,
+      "p95_ms": 12.9673,
+      "p99_ms": 26.067,
+      "min_ms": 1.4278,
+      "max_ms": 26.067
     },
     "seccomp_and_exec": {
-      "p50_ms": 0.775601,
-      "p95_ms": 1.031801,
-      "p99_ms": 1.134501,
-      "min_ms": 0.538,
-      "max_ms": 1.134501
+      "p50_ms": 1.3216,
+      "p95_ms": 2.2991,
+      "p99_ms": 6.7801,
+      "min_ms": 1.0075,
+      "max_ms": 6.7801
     },
     "spawn_to_exec_total": {
-      "p50_ms": 4.091802,
-      "p95_ms": 5.095699,
-      "p99_ms": 7.993305,
-      "min_ms": 3.078901,
-      "max_ms": 7.993305
+      "p50_ms": 7.7171,
+      "p95_ms": 23.6027,
+      "p99_ms": 33.6651,
+      "min_ms": 5.9659,
+      "max_ms": 33.6651
     },
     "spawn_to_exit_total": {
-      "p50_ms": 5.339803,
-      "p95_ms": 6.285604,
-      "p99_ms": 9.337806,
-      "min_ms": 4.264703,
-      "max_ms": 9.337806
+      "p50_ms": 10.336401,
+      "p95_ms": 28.1035,
+      "p99_ms": 45.6389,
+      "min_ms": 8.163,
+      "max_ms": 45.6389
     }
   },
   "cow_restore": {
     "iterations": 100,
     "mechanism": "KernelUserfaultfd { wp_enabled: true }",
     "restore_to_first_insn": {
-      "p50_ms": 0.0078,
-      "p95_ms": 0.180201,
-      "p99_ms": 0.2636,
-      "min_ms": 0.0055,
-      "max_ms": 0.2636
+      "p50_ms": 0.0089,
+      "p95_ms": 0.2726,
+      "p99_ms": 0.3531,
+      "min_ms": 0.0072,
+      "max_ms": 0.3531
     },
-    "avg_fault_copy_us": 41.3001
+    "avg_fault_copy_us": 56.59
   },
   "herd_50_pss": {
     "sandbox_count": 50,
     "workspace_per_sandbox_mb": 64.0,
     "naive_logical_total_mb": 3200.0,
-    "aggregate_rss_mb": 3311.6953125,
-    "aggregate_pss_mb": 71.2265625,
-    "aggregate_shared_clean_mb": 3305.41015625,
-    "aggregate_private_dirty_mb": 6.28515625,
-    "memory_savings_pct": 97.774169921875
+    "aggregate_rss_mb": 3311.5546875,
+    "aggregate_pss_mb": 71.2001953125,
+    "aggregate_shared_clean_mb": 3305.3046875,
+    "aggregate_private_dirty_mb": 6.25,
+    "memory_savings_pct": 97.77499389648438
   },
   "noisy_neighbor": {
     "iterations": 50,
     "quiet_tenant_b": {
-      "p50_ms": 6.900104,
-      "p95_ms": 7.597705,
-      "p99_ms": 7.772205,
-      "min_ms": 5.875503,
-      "max_ms": 7.772205
+      "p50_ms": 12.2752,
+      "p95_ms": 19.240901,
+      "p99_ms": 55.857102,
+      "min_ms": 9.3487,
+      "max_ms": 55.857102
     },
     "under_attack_tenant_b": {
-      "p50_ms": 8.526706,
-      "p95_ms": 12.840008,
-      "p99_ms": 24.171016,
-      "min_ms": 6.923005,
-      "max_ms": 24.171016
+      "p50_ms": 25.945501,
+      "p95_ms": 92.663504,
+      "p99_ms": 104.992904,
+      "min_ms": 9.3123,
+      "max_ms": 104.992904
     },
-    "p99_ratio": 3.109930322218727
+    "p99_ratio": 1.8796697329553544
   },
   "leaked_fds": 0,
   "leaked_mounts": 0,

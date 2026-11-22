@@ -41,6 +41,12 @@ pub struct HostCapabilities {
 }
 
 impl HostCapabilities {
+    #[inline]
+    pub fn probe_fast_uid() -> u32 {
+        // SAFETY: `geteuid` has no failure modes or preconditions.
+        unsafe { libc::geteuid() }
+    }
+
     pub fn probe() -> Self {
         let (kernel_release, kernel_version) = probe_uname();
         // SAFETY: `geteuid`/`getegid` are pure thread-credential getters without failure modes.
