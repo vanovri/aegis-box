@@ -24,6 +24,8 @@ jobs:
       - name: Install Linux sandbox verification dependencies & Rust toolchain
         run: |
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          sudo systemctl stop proc-sys-fs-binfmt_misc.automount proc-sys-fs-binfmt_misc.mount 2>/dev/null || true
+          sudo umount /proc/sys/fs/binfmt_misc 2>/dev/null || true
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends build-essential pkg-config libssl-dev busybox-static iproute2 procps
           rustup target add wasm32-unknown-unknown

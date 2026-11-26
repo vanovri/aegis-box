@@ -15,9 +15,7 @@ use std::path::Path;
 use std::ptr;
 use std::time::Instant;
 
-use wire::{
-    InitExitReport, InitStartAck, InitWireConfig, FD_CTRL_RX, FD_INIT_CFG, FD_STATUS_TX,
-};
+use wire::{InitExitReport, InitStartAck, InitWireConfig, FD_CTRL_RX, FD_INIT_CFG, FD_STATUS_TX};
 
 #[cfg(target_arch = "x86_64")]
 const SYS_CAPSET: c_long = 126;
@@ -149,11 +147,8 @@ extern "C" {
     fn chdir(path: *const c_char) -> c_int;
     fn setsid() -> c_int;
     fn fork() -> c_int;
-    fn execve(
-        prog: *const c_char,
-        argv: *const *const c_char,
-        envp: *const *const c_char,
-    ) -> c_int;
+    fn execve(prog: *const c_char, argv: *const *const c_char, envp: *const *const c_char)
+        -> c_int;
     fn waitpid(pid: c_int, status: *mut c_int, options: c_int) -> c_int;
     fn kill(pid: c_int, sig: c_int) -> c_int;
     fn prctl(option: c_int, arg2: c_ulong, arg3: c_ulong, arg4: c_ulong, arg5: c_ulong) -> c_int;
@@ -616,7 +611,19 @@ fn setup_sandbox_environment(cfg: &InitWireConfig) -> Result<(), (u16, i32)> {
             populate_dev_tree(root_path).map_err(|e| (5, e))?;
         }
         if cfg.mount_proc {
-            ensure_dir(&root_path.join("proc")).map_err(|e| (5, e))?;
+            let proc_target = root_path.join("proc");
+            ensure_dir(&proc_target).map_err(|e| (5, e))?;
+            // Mount fresh PID-namespace `/proc` BEFORE `pivot_root` + `umount2(".", MNT_DETACH)`
+            // so Linux kernel `mnt_already_visible()` still sees a mounted procfs inside `CLONE_NEWUSER`.
+            let proc_str = proc_target.to_string_lossy();
+            do_mount(
+                Some("proc"),
+                &proc_str,
+                Some("proc"),
+                MS_NOSUID | MS_NODEV | MS_NOEXEC,
+                None,
+            )
+            .map_err(|e| (6, e))?;
         }
 
         let root_c = cstr(new_root).map_err(|e| (5, e))?;
@@ -641,7 +648,7 @@ fn setup_sandbox_environment(cfg: &InitWireConfig) -> Result<(), (u16, i32)> {
         }
     }
 
-    if cfg.mount_proc {
+    if cfg.mount_proc && cfg.pivot_root_dir.is_none() {
         let _ = ensure_dir(Path::new("/proc"));
         do_mount(
             Some("proc"),
