@@ -33,7 +33,7 @@ RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
 
 # Install Rust stable toolchain + rustfmt + clippy + wasm32-unknown-unknown + wasm-bindgen-cli
 RUN curl -sSf https://sh.rustup.rs | sh -s -- -y \
-    --default-toolchain stable \
+    --default-toolchain 1.99.1 \
     --profile minimal \
     --component rustfmt,clippy \
     --target wasm32-unknown-unknown \

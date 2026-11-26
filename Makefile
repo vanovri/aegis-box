@@ -81,7 +81,7 @@ verify-live: verify-all telemetry-summary
 
 docker-verify:
 	docker build -f Dockerfile.linux-verify -t $(DOCKER_IMAGE) .
-	docker run --rm --privileged $(DOCKER_IMAGE) make verify-all
+	docker run --rm --privileged --cgroupns=host $(DOCKER_IMAGE) make verify-all
 
 clean:
 	$(CARGO) clean

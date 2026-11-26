@@ -19,4 +19,4 @@ jobs:
       - name: Build privileged Linux verification image & run make verify-all
         run: |
           docker build -f Dockerfile.linux-verify -t aegis-verify .
-          docker run --rm --privileged aegis-verify make verify-all
+          docker run --rm --privileged --cgroupns=host aegis-verify make verify-all

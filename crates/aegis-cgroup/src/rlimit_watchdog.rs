@@ -33,13 +33,17 @@ pub fn run_governed_sandbox(
     limits: &SandboxLimits,
     caps: &HostCapabilities,
 ) -> SysResult<GovernedResult> {
-    apply_rlimit_baseline(&mut cfg, limits, caps);
-
     if caps.cgroup_v2_writable {
-        run_with_cgroup_v2(sandbox_id, cfg, limits)
-    } else {
-        run_with_rootless_watchdog(cfg, limits)
+        if let Ok(leaf) = CgroupV2Leaf::create(sandbox_id, limits) {
+            apply_rlimit_baseline(&mut cfg, limits, caps);
+            return run_with_cgroup_v2_leaf(leaf, cfg, limits);
+        }
     }
+
+    let mut fallback_caps = caps.clone();
+    fallback_caps.cgroup_v2_writable = false;
+    apply_rlimit_baseline(&mut cfg, limits, &fallback_caps);
+    run_with_rootless_watchdog(cfg, limits)
 }
 
 fn apply_rlimit_baseline(
@@ -91,12 +95,11 @@ fn apply_rlimit_baseline(
     }
 }
 
-fn run_with_cgroup_v2(
-    sandbox_id: &str,
+fn run_with_cgroup_v2_leaf(
+    mut leaf: CgroupV2Leaf,
     mut cfg: SandboxSpawnConfig,
     limits: &SandboxLimits,
 ) -> SysResult<GovernedResult> {
-    let mut leaf = CgroupV2Leaf::create(sandbox_id, limits)?;
     cfg.cgroup_fd = Some(leaf.cgroup_raw_fd());
 
     let handle = spawn_sandbox(&cfg)?;
