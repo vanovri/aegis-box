@@ -16,8 +16,20 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Build privileged Linux verification image & run make verify-all
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Linux sandbox verification dependencies & Rust toolchain
         run: |
-          mkdir -p "${{ runner.temp }}/aegis-tmp"
-          docker build -f Dockerfile.linux-verify -t aegis-verify .
-          docker run --rm --privileged --cgroupns=host -v "${{ runner.temp }}/aegis-tmp:/tmp" aegis-verify make verify-all
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential pkg-config libssl-dev busybox-static iproute2 procps
+          rustup target add wasm32-unknown-unknown
+          rustup component add rustfmt clippy
+          WB_VER=$(cargo metadata --format-version 1 --locked | node -e "const m=JSON.parse(require('fs').readFileSync(0,'utf8')); const p=m.packages.find(x=>x.name==='wasm-bindgen'); if(!p) process.exit(1); console.log(p.version);")
+          cargo install --locked wasm-bindgen-cli --version "$WB_VER"
+
+      - name: Run full M01-M09 Linux kernel, red-team, benchmark & WASM verification
+        run: make verify-all

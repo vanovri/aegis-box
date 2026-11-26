@@ -49,6 +49,7 @@ jobs:
           cargo install --locked wasm-bindgen-cli --version "$WB_VER"
           cargo build --release -p aegis-wasm --target wasm32-unknown-unknown
           wasm-bindgen --target web --out-dir studio/src/wasm target/wasm32-unknown-unknown/release/aegis_wasm.wasm
+          node scripts/emit_telemetry_summary.mjs --strict
 
       - name: Verify strict telemetry contract & negative test
         run: |
