@@ -18,5 +18,6 @@ jobs:
 
       - name: Build privileged Linux verification image & run make verify-all
         run: |
+          mkdir -p "${{ runner.temp }}/aegis-tmp"
           docker build -f Dockerfile.linux-verify -t aegis-verify .
-          docker run --rm --privileged --cgroupns=host aegis-verify make verify-all
+          docker run --rm --privileged --cgroupns=host -v "${{ runner.temp }}/aegis-tmp:/tmp" aegis-verify make verify-all
